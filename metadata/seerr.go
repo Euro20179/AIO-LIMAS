@@ -64,6 +64,11 @@ type SeerrResult struct {
 	Revenue   int
 	MediaInfo SeerrMediaInfo
 
+	ExternalIds struct {
+		TvdbId int
+		ImdbId string
+	}
+
 	Credits struct{Crew []struct {
 		CreditId string
 		Department string
@@ -212,13 +217,21 @@ norelease:
 			md["Show-length"] = strconv.Itoa((totalRunTime / len(result.EpisodeRunTime)) * result.NumberOfEpisodes)
 		}
 		md["Show-seasons"] = strconv.Itoa(result.NumberOfSeason)
-		md["Show-imdbid"] = result.MediaInfo.ImdbId
-		md["Show-tvdbid"] = strconv.Itoa(result.MediaInfo.TvdbId)
+		if result.ExternalIds.ImdbId != "" {
+			md["Show-imdbid"] = result.ExternalIds.ImdbId
+		}
+		if result.ExternalIds.TvdbId != 0 {
+			md["Show-tvdbid"] = strconv.Itoa(result.ExternalIds.TvdbId)
+		}
 	}
 	if mediaKind == "movie" {
 		md["Movie-length"] = strconv.Itoa(result.Runtime)
-		md["Movie-budget"] = strconv.Itoa(result.Budget)
-		md["Movie-revenue"] = strconv.Itoa(result.Revenue)
+		if result.Budget != 0 {
+			md["Movie-budget"] = strconv.Itoa(result.Budget)
+		}
+		if result.Revenue != 0 {
+			md["Movie-revenue"] = strconv.Itoa(result.Revenue)
+		}
 		md["Movie-votes"] = strconv.Itoa(result.VoteCount)
 		md["Movie-tmdbid"] = strconv.Itoa(result.MediaInfo.TmdbId)
 
