@@ -545,7 +545,7 @@ func _radarrAdd(ctx RequestContext, data RadarrPostWebhook) {
 
 	metadata := db_types.MetadataEntry{}
 	if !slices.Contains(data.Movie.Tags, "anime") && data.RemoteMovie.ImdbId != "" {
-		metadata, err = meta.GetMetadataById(data.RemoteMovie.ImdbId, ctx.Uid, "omdb")
+		metadata, err = meta.GetMetadataById(data.RemoteMovie.ImdbId, ctx.Uid, "omdb", "Movie")
 		if err != nil {
 			metadata = db_types.MetadataEntry{}
 		}

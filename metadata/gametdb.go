@@ -502,7 +502,7 @@ func gtdbIdentify(format string, iinfo IdentifyMetadata) ([]db_types.MetadataEnt
 	return out, nil
 }
 
-func GTDBWiiIdIdentify(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func GTDBWiiIdIdentify(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	return gtdbIdIdentify("wii", id)
 }
 
@@ -511,7 +511,7 @@ func GTDBWiiIdentify(iinfo IdentifyMetadata) ([]db_types.MetadataEntry, error) {
 }
 
 
-func GTDBSwitchIdIdentify(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func GTDBSwitchIdIdentify(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	return gtdbIdIdentify("switch", id)
 }
 
@@ -519,7 +519,7 @@ func GTDBSwitchIdentify(iinfo IdentifyMetadata) ([]db_types.MetadataEntry, error
 	return gtdbIdentify("switch", iinfo)
 }
 
-func GTDBDSIdIdentify(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func GTDBDSIdIdentify(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	return gtdbIdIdentify("ds", id)
 }
 
@@ -527,7 +527,7 @@ func GTDBDSIdentify(iinfo IdentifyMetadata) ([]db_types.MetadataEntry, error) {
 	return gtdbIdentify("ds", iinfo)
 }
 
-func GTDBGameCubeIdIdentify(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func GTDBGameCubeIdIdentify(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	return gtdbIdIdentify("gamecube", id)
 }
 
@@ -539,11 +539,11 @@ func GTDBCustomIdentify(iinfo IdentifyMetadata) ([]db_types.MetadataEntry, error
 	return gtdbIdentify("custom", iinfo)
 }
 
-func GTDBCustomIdIdentify(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func GTDBCustomIdIdentify(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	return gtdbIdIdentify("custom", id)
 }
 
-func GTDBWiiUIdIdentify(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func GTDBWiiUIdIdentify(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	return gtdbIdIdentify("wiiu", id)
 }
 
@@ -551,7 +551,7 @@ func GTDBWiiUIdentify(iinfo IdentifyMetadata) ([]db_types.MetadataEntry, error) 
 	return gtdbIdentify("wiiu", iinfo)
 }
 
-func GTDBPs3IdIdentify(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func GTDBPs3IdIdentify(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	return gtdbIdIdentify("ps3", id)
 }
 

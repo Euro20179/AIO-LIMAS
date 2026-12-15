@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"iter"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -28,6 +30,12 @@ type SeerrResult struct {
 	MediaType string
 	Adult     bool
 	GenreIds  []int
+	CreatedBy [] struct {
+		Id int
+		Name string
+		Gender int
+		ProfilePath string
+	}
 	Genres    []struct {
 		Id   int
 		Name string
@@ -38,11 +46,15 @@ type SeerrResult struct {
 	Popularity          float64
 	ReleaseDate         string
 	Title               string
+	Name string
 	Video               bool
 	VoteAverage         float64
 	VoteCount           int
 	BackdropPath        string
 	PosterPath          string
+	EpisodeRunTime []int
+	NumberOfEpisodes    int
+	NumberOfSeason    int
 	ProductionCountries []struct {
 		Iso_3166_1 string
 		Name       string
@@ -131,7 +143,11 @@ func seerrfillmeta(result SeerrResult, mediaKind string) db_types.MetadataEntry 
 	outMeta.ProviderID = strconv.Itoa(result.Id)
 	outMeta.Provider = "seerr"
 	outMeta.Thumbnail = fmt.Sprintf("https://image.tmdb.org/t/p/w300_and_h450_face%s", result.PosterPath)
-	outMeta.Title = result.Title
+	if mediaKind == "movie" {
+		outMeta.Title = result.Title
+	} else {
+		outMeta.Title = result.Name
+	}
 	outMeta.Description = result.Overview
 	outMeta.Rating = result.VoteAverage
 	outMeta.RatingMax = 10
@@ -179,6 +195,26 @@ norelease:
 	outMeta.Genres = string(genresStr)
 
 	md := map[string]string{}
+	if mediaKind == "tv" {
+		createdByList := []string{}
+		for _, author := range result.CreatedBy {
+			createdByList = append(createdByList, author.Name)
+		}
+		md["Show-created-by"] = strings.Join(createdByList, ", ")
+		md["Show-episodes"] = strconv.Itoa(result.NumberOfEpisodes)
+		if len(result.EpisodeRunTime) > 0 {
+			totalRunTime := 0
+			for _, rt := range result.EpisodeRunTime {
+				totalRunTime += rt
+			}
+			md["Show-episode-length"] = strconv.Itoa(totalRunTime / len(result.EpisodeRunTime))
+
+			md["Show-length"] = strconv.Itoa((totalRunTime / len(result.EpisodeRunTime)) * result.NumberOfEpisodes)
+		}
+		md["Show-seasons"] = strconv.Itoa(result.NumberOfSeason)
+		md["Show-imdbid"] = result.MediaInfo.ImdbId
+		md["Show-tvdbid"] = strconv.Itoa(result.MediaInfo.TvdbId)
+	}
 	if mediaKind == "movie" {
 		md["Movie-length"] = strconv.Itoa(result.Runtime)
 		md["Movie-budget"] = strconv.Itoa(result.Budget)
@@ -205,38 +241,40 @@ norelease:
 		outMeta.MediaDependant = string(mediaDep)
 	}
 
-	base := os.Getenv("SEERR_URL")
-	if base == "" {
-		return outMeta
-	}
+	if mediaKind == "movie" {
+		base := os.Getenv("SEERR_URL")
+		if base == "" {
+			return outMeta
+		}
 
-	key := os.Getenv("SEERR_KEY")
-	if key == "" {
-		return outMeta
-	}
+		key := os.Getenv("SEERR_KEY")
+		if key == "" {
+			return outMeta
+		}
 
-	url := fmt.Sprintf(
-		"%s/api/v1/movie/%d/ratingscombined",
-		base,
-		result.Id,
-	)
-	client := http.Client{}
-	req, _ := http.NewRequest("GET", url, nil)
-	req.Header.Set("X-Api-Key", key)
-	res, err := client.Do(req)
-	if err != nil {
-		return outMeta
-	}
+		url := fmt.Sprintf(
+			"%s/api/v1/movie/%d/ratingscombined",
+			base,
+			result.Id,
+		)
+		client := http.Client{}
+		req, _ := http.NewRequest("GET", url, nil)
+		req.Header.Set("X-Api-Key", key)
+		res, err := client.Do(req)
+		if err != nil {
+			return outMeta
+		}
 
-	defer res.Body.Close()
-	data, err := io.ReadAll(res.Body)
-	if err != nil {
-		return outMeta
+		defer res.Body.Close()
+		data, err := io.ReadAll(res.Body)
+		if err != nil {
+			return outMeta
+		}
+		ratingsCombined := SeerRatingsCombined{}
+		json.Unmarshal(data, &ratingsCombined)
+		outMeta.Rating = ratingsCombined.Imdb.CriticsScore
+		outMeta.RatingMax = 10
 	}
-	ratingsCombined := SeerRatingsCombined{}
-	json.Unmarshal(data, &ratingsCombined)
-	outMeta.Rating = ratingsCombined.Imdb.CriticsScore
-	outMeta.RatingMax = 10
 
 
 	return outMeta
@@ -282,17 +320,17 @@ func SeerrIdentifier(info IdentifyMetadata) ([]db_types.MetadataEntry, error) {
 	}
 
 	for _, result := range results.Results {
-		if result.MediaType != "movie" {
+		if result.MediaType != "movie" && result.MediaType != "tv" {
 			continue
 		}
-		meta := seerrfillmeta(result, "movie")
+		meta := seerrfillmeta(result, result.MediaType)
 		outMeta = append(outMeta, meta)
 	}
 
 	return outMeta, nil
 }
 
-func SeerrIdIdentifier(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func SeerrIdIdentifier(id string, mediaType db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	outMeta := db_types.MetadataEntry{}
 	base := os.Getenv("SEERR_URL")
 	if base == "" {
@@ -305,9 +343,18 @@ func SeerrIdIdentifier(id string, us settings.SettingsData) (db_types.MetadataEn
 	}
 
 	client := http.Client{}
+	if mediaType == "" {
+		return outMeta, errors.New("media-type must be Tv or Movie for seerr metadata id")
+	}
+
+	if mediaType == "Show" {
+		mediaType = "tv"
+	}
+
 	url := fmt.Sprintf(
-		"%s/api/v1/movie/%s",
+		"%s/api/v1/%s/%s",
 		base,
+		strings.ToLower(string(mediaType)),
 		id,
 	)
 	req, _ := http.NewRequest("GET", url, nil)
@@ -334,7 +381,7 @@ func SeerrIdIdentifier(id string, us settings.SettingsData) (db_types.MetadataEn
 		return outMeta, errors.New("Failed to parse body")
 	}
 
-	return seerrfillmeta(result, "movie"), nil
+	return seerrfillmeta(result, strings.ToLower(string(mediaType))), nil
 }
 
 func SeerrProvider(info *GetMetadataInfo) (db_types.MetadataEntry, error) {
@@ -355,5 +402,13 @@ func SeerrProvider(info *GetMetadataInfo) (db_types.MetadataEntry, error) {
 	if err != nil {
 		return db_types.MetadataEntry{}, err
 	}
-	return SeerrIdIdentifier(entries[0].ProviderID, us)
+
+	md := map[string]string{}
+	json.Unmarshal([]byte(entries[0].MediaDependant), &md)
+	next, _ := iter.Pull(maps.Keys(md))
+	key, _ := next()
+	ty := strings.Split(key, "-")[0]
+
+
+	return SeerrIdIdentifier(entries[0].ProviderID, db_types.MediaTypes(ty), us)
 }

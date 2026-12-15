@@ -84,7 +84,7 @@ func Identify(identifySearch IdentifyMetadata, identifier string) ([]db_types.Me
 	return res, identifier, err
 }
 
-func GetMetadataById(id string, foruid int64, provider string) (db_types.MetadataEntry, error) {
+func GetMetadataById(id string, foruid int64, provider string, mediaType db_types.MediaTypes) (db_types.MetadataEntry, error) {
 	fn, contains := IdIdentifiers[provider]
 	if !contains {
 		return db_types.MetadataEntry{}, fmt.Errorf("invalid provider: %s", provider)
@@ -95,7 +95,7 @@ func GetMetadataById(id string, foruid int64, provider string) (db_types.Metadat
 		logging.ELog(err)
 		return db_types.MetadataEntry{}, err
 	}
-	return fn(id, us)
+	return fn(id, mediaType, us)
 }
 
 func DetermineBestLocationProvider(info *db_types.InfoEntry, metadata *db_types.MetadataEntry) string {
@@ -206,7 +206,7 @@ var IdentifyProviders IdentifiersMap = IdentifiersMap{
 }
 
 type (
-	IdIdentifier     func(id string, us settings.SettingsData) (db_types.MetadataEntry, error)
+	IdIdentifier     func(id string, mediaType db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error)
 	IdIdentifiersMap = map[string]IdIdentifier
 )
 

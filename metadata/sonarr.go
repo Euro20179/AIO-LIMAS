@@ -85,7 +85,7 @@ func SonarrProvider(info *GetMetadataInfo) (db_types.MetadataEntry, error) {
 
 	id := uint64(idPretense.(float64))
 
-	out, err = SonarrIdIdentifier(fmt.Sprintf("%d", id), us)
+	out, err = SonarrIdIdentifier(fmt.Sprintf("%d", id), "Show", us)
 	if err != nil {
 		logging.ELog(err)
 		return out, err
@@ -140,7 +140,7 @@ func SonarrIdentifier(info IdentifyMetadata) ([]db_types.MetadataEntry, error) {
 	return outMeta, nil
 }
 
-func SonarrIdIdentifier(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func SonarrIdIdentifier(id string, mediaType db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	out := db_types.MetadataEntry{}
 
 	key := us.SonarrKey

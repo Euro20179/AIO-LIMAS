@@ -205,6 +205,7 @@ func IsValidFormat(format int64) bool {
 type MediaTypes string
 
 const (
+	TY_ANY         MediaTypes = ""
 	TY_SHOW        MediaTypes = "Show"
 	TY_EPISODE     MediaTypes = "Episode"
 	TY_DOCUMENTARY MediaTypes = "Documentary"
@@ -228,6 +229,7 @@ const (
 
 func ListMediaTypes() []MediaTypes {
 	return []MediaTypes{
+		TY_ANY,
 		TY_SHOW, TY_MOVIE, TY_GAME,
 		TY_BOARDGAME, TY_SONG, TY_BOOK, TY_NOVEL, TY_MANGA,
 		TY_COLLECTION, TY_MOVIE_SHORT,

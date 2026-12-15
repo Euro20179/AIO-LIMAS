@@ -116,7 +116,7 @@ func WikipediaIdentifier(info IdentifyMetadata) ([]db_types.MetadataEntry, error
 	return out, nil
 }
 
-func WikipediaIdIdentifier(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func WikipediaIdIdentifier(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	out := db_types.MetadataEntry{}
 
 	client := http.Client{}

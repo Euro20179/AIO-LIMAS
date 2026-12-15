@@ -125,7 +125,7 @@ func GoogleBooksIdentifier(info IdentifyMetadata) ([]db_types.MetadataEntry, err
 	return out, nil
 }
 
-func OpenLibraryIdIdentifier(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func OpenLibraryIdIdentifier(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	var out db_types.MetadataEntry
 	id = strings.ReplaceAll(id, "-", "")
 	url := fmt.Sprintf("https://openlibrary.org/works/%s.json", url.QueryEscape(id))
@@ -251,7 +251,7 @@ func GoogleBooksProvider(info *GetMetadataInfo) (db_types.MetadataEntry, error) 
 	return out, nil
 }
 
-func GoogleBooksIdIdentifier(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func GoogleBooksIdIdentifier(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	id = strings.ReplaceAll(id, "-", "")
 	q := fmt.Sprintf("isbn:%s", id)
 	i := GetMetadataInfo{

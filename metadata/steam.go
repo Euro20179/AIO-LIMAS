@@ -110,7 +110,7 @@ func SteamProvider(info *GetMetadataInfo) (db_types.MetadataEntry, error) {
 		if n.Data == "a" {
 			for _, attr := range n.Attr {
 				if attr.Key == "data-ds-appid" {
-					return SteamIdIdentifier(attr.Val, us)
+					return SteamIdIdentifier(attr.Val, "Game", us)
 				}
 			}
 		}
@@ -179,7 +179,7 @@ func SteamIdentifier(info IdentifyMetadata) ([]db_types.MetadataEntry, error) {
 	return out, nil
 }
 
-func SteamIdIdentifier(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func SteamIdIdentifier(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	out := db_types.MetadataEntry{}
 
 	i, err := strconv.ParseInt(id, 10, 64)

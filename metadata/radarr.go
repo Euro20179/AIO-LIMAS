@@ -83,7 +83,7 @@ func RadarrProvider(info *GetMetadataInfo) (db_types.MetadataEntry, error) {
 
 	id := uint64(idPretense.(float64))
 
-	out, err = RadarrIdIdentifier(fmt.Sprintf("%d", id), us)
+	out, err = RadarrIdIdentifier(fmt.Sprintf("%d", id), "Movie", us)
 	if err != nil {
 		logging.ELog(err)
 		return out, err
@@ -138,7 +138,7 @@ func RadarrIdentifier(info IdentifyMetadata) ([]db_types.MetadataEntry, error) {
 	return outMeta, nil
 }
 
-func RadarrIdIdentifier(id string, us settings.SettingsData) (db_types.MetadataEntry, error) {
+func RadarrIdIdentifier(id string, mediaTypes db_types.MediaTypes, us settings.SettingsData) (db_types.MetadataEntry, error) {
 	out := db_types.MetadataEntry{}
 
 	url := us.RadarrURL
