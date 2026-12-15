@@ -15,6 +15,14 @@ import (
 	db_types "aiolimas/types"
 )
 
+type SeerRatingsCombined struct {
+	Imdb struct {
+		Title string
+		Url string
+		CriticsScore float64
+	}
+}
+
 type SeerrResult struct {
 	Id        int
 	MediaType string
@@ -40,6 +48,7 @@ type SeerrResult struct {
 		Name       string
 	}
 	Runtime   int
+	Budget int
 	Revenue   int
 	MediaInfo SeerrMediaInfo
 
@@ -172,8 +181,16 @@ norelease:
 	md := map[string]string{}
 	if mediaKind == "movie" {
 		md["Movie-length"] = strconv.Itoa(result.Runtime)
+		md["Movie-budget"] = strconv.Itoa(result.Budget)
 		md["Movie-revenue"] = strconv.Itoa(result.Revenue)
 		md["Movie-votes"] = strconv.Itoa(result.VoteCount)
+		md["Movie-tmdbid"] = strconv.Itoa(result.MediaInfo.TmdbId)
+
+		if result.MediaInfo.TvdbId != 0 {
+			md["Movie-tvdbid"] = strconv.Itoa(result.MediaInfo.TvdbId)
+		}
+		md["Movie-imdbid"] = result.MediaInfo.ImdbId
+
 		if result.Credits.Crew != nil && len(result.Credits.Crew) != 0 {
 			for _, crew := range result.Credits.Crew {
 				if crew.Job == "Director" {
@@ -187,6 +204,40 @@ norelease:
 	if err == nil {
 		outMeta.MediaDependant = string(mediaDep)
 	}
+
+	base := os.Getenv("SEERR_URL")
+	if base == "" {
+		return outMeta
+	}
+
+	key := os.Getenv("SEERR_KEY")
+	if key == "" {
+		return outMeta
+	}
+
+	url := fmt.Sprintf(
+		"%s/api/v1/movie/%d/ratingscombined",
+		base,
+		result.Id,
+	)
+	client := http.Client{}
+	req, _ := http.NewRequest("GET", url, nil)
+	req.Header.Set("X-Api-Key", key)
+	res, err := client.Do(req)
+	if err != nil {
+		return outMeta
+	}
+
+	defer res.Body.Close()
+	data, err := io.ReadAll(res.Body)
+	if err != nil {
+		return outMeta
+	}
+	ratingsCombined := SeerRatingsCombined{}
+	json.Unmarshal(data, &ratingsCombined)
+	outMeta.Rating = ratingsCombined.Imdb.CriticsScore
+	outMeta.RatingMax = 10
+
 
 	return outMeta
 }
