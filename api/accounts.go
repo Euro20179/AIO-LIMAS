@@ -278,5 +278,28 @@ func GetAccount(ctx RequestContext) {
 			)))
 		}
 		ctx.W.Write([]byte("</channel></rss>"))
+	} else if ctx.Req.Method == "GET" {
+		id := ctx.PP["id"].(int64)
+		aioPath := os.Getenv("AIO_DIR")
+		username, err := accounts.Id2Username(aioPath, id)
+		if err != nil {
+			util.WError(ctx.W, 500, "Failed to get username: %s\n", err.Error())
+			return
+		}
+
+		resp := struct {
+			Username string
+		} {
+			Username: username,
+		}
+
+		result, err := json.Marshal(resp)
+		if err != nil {
+			util.WError(ctx.W, 500, "Failed to marshal result: %s\n", err.Error())
+			return
+		}
+
+		ctx.W.WriteHeader(200)
+		ctx.W.Write(result)
 	}
 }

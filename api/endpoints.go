@@ -1233,6 +1233,7 @@ var AccountEndPoints = []ApiEndPoint{
 					"rss": MkQueryInfo(P_Bool, false),
 					"type": MkQueryInfo(P_SqlSafe, false),
 				},
+				Description: "If no parameters are given, a response such as {'username': '..'} is given",
 			},
 		},
 
